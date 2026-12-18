@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Toru</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;700&family=Rajdhani:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <div class="app">
+    <header class="cabecera">
+      <p class="marca">TORU</p>
+      <p class="cabecera__linea">MISIÓN // Línea YJ</p>
+      <p class="cabecera__piloto">Piloto · Unidad 07</p>
+      <p id="fecha-hoy" class="cabecera__linea"></p>
+    </header>
+
+    <main class="contenido">
+      <section class="resumen" aria-label="Resumen del día">
+        <h1 class="resumen__titulo">Misiones de hoy</h1>
+        <p class="resumen__texto">Completa objetivos y avanza tu unidad.</p>
+        <dl class="stats">
+          <div class="stats__item">
+            <dt>Activas</dt>
+            <dd>03</dd>
+          </div>
+          <div class="stats__item">
+            <dt>Racha</dt>
+            <dd>05</dd>
+          </div>
+          <div class="stats__item">
+            <dt>XP</dt>
+            <dd>240</dd>
+          </div>
+        </dl>
+      </section>
+
+      <section class="misiones" aria-labelledby="misiones-titulo">
+        <div class="misiones__cabeza">
+          <h2 id="misiones-titulo">Misiones activas</h2>
+          <span class="misiones__conteo">03</span>
+        </div>
+
+        <ul class="lista-misiones">
+          <li class="mision mision--alta">
+            <span class="mision__prioridad">Alta</span>
+            <h3 class="mision__nombre">Calibrar sensores</h3>
+            <p class="mision__meta">Límite · hoy · 2 sub-objetivos</p>
+          </li>
+          <li class="mision mision--media">
+            <span class="mision__prioridad">Media</span>
+            <h3 class="mision__nombre">Reporte de hangar</h3>
+            <p class="mision__meta">Límite · mañana · 1 sub-objetivo</p>
+          </li>
+          <li class="mision mision--baja">
+            <span class="mision__prioridad">Baja</span>
+            <h3 class="mision__nombre">Revisión de enlace</h3>
+            <p class="mision__meta">Límite · esta semana · 3 sub-objetivos</p>
+          </li>
+        </ul>
+      </section>
+    </main>
+
+    <nav class="nav" aria-label="Navegación principal">
+      <a class="nav__enlace nav__enlace--activo" href="#">Inicio</a>
+      <a class="nav__enlace" href="#">Misiones</a>
+      <a class="nav__enlace" href="#">Hangar</a>
+      <a class="nav__enlace" href="#">Perfil</a>
+    </nav>
+  </div>
+
+  <script src="js/app.js" defer></script>
+</body>
+</html>
