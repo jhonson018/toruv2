@@ -17,4 +17,11 @@ Cascarón de la app:
 - Script mínimo en `js/app.js` (`console.log` de carga + fecha de hoy en español)
 - Documentación: `README.md`, `AGENTS.md` y este archivo
 
-## Qué aprendí en la Fase 1
+## Que aprendi: 
+- Aprendí a llamar elementos del DOM desde JavaScript usando `document.getElementById` para mostrar la fecha en pantalla.
+
+- Aprendí a cambiar los colores de toda la app desde un solo lugar usando variables CSS en `:root`.
+
+- Aprendí a crear y clonar un repositorio de GitHub, organizar carpetas (`css`, `js`, `docs`) y subir cambios con `git add`, `commit` y `push`.
+
+- Aprendí a publicar una web en vivo usando GitHub Pages.

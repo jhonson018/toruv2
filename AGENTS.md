@@ -9,7 +9,7 @@ Este repo es un proyecto de aprendizaje. Sigue estas reglas siempre.
 
 ## Cómo trabajar
 
-- Trabaja en **piezas pequeñas**, una cosa a la vez, para que sea fácil de seguir y aprender.
+- Trabaja en **piezas claras y pequeñas**, una cosa a la vez, para que sea fácil de seguir y aprender.
 - No amplíes el alcance: solo lo pedido en el mensaje.
 - No rellenes archivos vacíos ni inventes fases/features sin que se pida.
 
