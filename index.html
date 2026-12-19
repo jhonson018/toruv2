@@ -13,63 +13,42 @@
   <div class="app">
     <header class="cabecera">
       <p class="marca">TORU</p>
-      <p class="cabecera__linea">MISIÓN // Línea YJ</p>
-      <p class="cabecera__piloto">Piloto · Unidad 07</p>
-      <p id="fecha-hoy" class="cabecera__linea"></p>
+      <p id="fecha-hoy" class="cabecera__fecha"></p>
     </header>
 
     <main class="contenido">
-      <section class="resumen" aria-label="Resumen del día">
-        <h1 class="resumen__titulo">Misiones de hoy</h1>
-        <p class="resumen__texto">Completa objetivos y avanza tu unidad.</p>
-        <dl class="stats">
-          <div class="stats__item">
-            <dt>Activas</dt>
-            <dd>03</dd>
-          </div>
-          <div class="stats__item">
-            <dt>Racha</dt>
-            <dd>05</dd>
-          </div>
-          <div class="stats__item">
-            <dt>XP</dt>
-            <dd>240</dd>
-          </div>
-        </dl>
-      </section>
+      <p class="puntos">
+        <span class="puntos__etiqueta">Puntos</span>
+        <span id="puntos-totales">0</span>
+        <span class="puntos__unidad">pts</span>
+      </p>
 
-      <section class="misiones" aria-labelledby="misiones-titulo">
-        <div class="misiones__cabeza">
-          <h2 id="misiones-titulo">Misiones activas</h2>
-          <span class="misiones__conteo">03</span>
+      <article class="mision" aria-labelledby="mision-titulo">
+        <h1 id="mision-titulo" class="mision__titulo">Rutina de la semana </h1>
+
+        <div class="progreso" aria-label="Progreso de la misión">
+          <div class="progreso__pista">
+            <div id="barra-progreso" class="progreso__relleno" style="width: 0%"></div>
+          </div>
+          <p id="progreso-texto" class="progreso__texto">0 / 3</p>
         </div>
 
-        <ul class="lista-misiones">
-          <li class="mision mision--alta">
-            <span class="mision__prioridad">Alta</span>
-            <h3 class="mision__nombre">Calibrar sensores</h3>
-            <p class="mision__meta">Límite · hoy · 2 sub-objetivos</p>
+        <ul class="subtareas">
+          <li class="subtarea">
+            <input type="checkbox" id="subtarea-1">
+            <label for="subtarea-1">Revisar panel frontal</label>
           </li>
-          <li class="mision mision--media">
-            <span class="mision__prioridad">Media</span>
-            <h3 class="mision__nombre">Reporte de hangar</h3>
-            <p class="mision__meta">Límite · mañana · 1 sub-objetivo</p>
+          <li class="subtarea">
+            <input type="checkbox" id="subtarea-2">
+            <label for="subtarea-2">Ajustar enlace de datos</label>
           </li>
-          <li class="mision mision--baja">
-            <span class="mision__prioridad">Baja</span>
-            <h3 class="mision__nombre">Revisión de enlace</h3>
-            <p class="mision__meta">Límite · esta semana · 3 sub-objetivos</p>
+          <li class="subtarea">
+            <input type="checkbox" id="subtarea-3">
+            <label for="subtarea-3">Confirmar señal estable</label>
           </li>
         </ul>
-      </section>
+      </article>
     </main>
-
-    <nav class="nav" aria-label="Navegación principal">
-      <a class="nav__enlace nav__enlace--activo" href="#">Inicio</a>
-      <a class="nav__enlace" href="#">Misiones</a>
-      <a class="nav__enlace" href="#">Hangar</a>
-      <a class="nav__enlace" href="#">Perfil</a>
-    </nav>
   </div>
 
   <script src="js/app.js" defer></script>

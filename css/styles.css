@@ -1,4 +1,4 @@
-/* Tokens visuales base — Fase 1 */
+/* Tokens visuales — Fase 2 / Bloque 1 */
 :root {
   --color-fondo: #02040a;
   --color-texto: #e8f1ff;
@@ -7,8 +7,6 @@
 
   --color-panel: #070d1a;
   --color-texto-apagado: #8aa0c2;
-  --color-prioridad-alta: #ff2e88;
-  --color-prioridad-media: #ff7a2b;
   --font-marca: "Orbitron", sans-serif;
   --font-ui: "Rajdhani", sans-serif;
   --radio: 12px;
@@ -27,9 +25,9 @@ body {
   font-family: var(--font-ui);
   color: var(--color-texto);
   background:
-    radial-gradient(ellipse 80% 55% at 50% 0%, #081024 0%, transparent 55%),
-    radial-gradient(ellipse 50% 40% at 100% 20%, rgba(127, 216, 255, 0.08), transparent 50%),
-    radial-gradient(ellipse 45% 35% at 0% 80%, rgba(255, 46, 136, 0.06), transparent 45%),
+    radial-gradient(ellipse 80% 55% at 50% 0%, #12081f 0%, transparent 55%),
+    radial-gradient(ellipse 50% 40% at 100% 20%, rgba(108, 15, 196, 0.18), transparent 50%),
+    radial-gradient(ellipse 45% 35% at 0% 80%, rgba(153, 24, 212, 0.1), transparent 45%),
     var(--color-fondo);
 }
 
@@ -39,10 +37,9 @@ body {
   margin: 0 auto;
   display: flex;
   flex-direction: column;
-  padding: calc(var(--espacio) * 1.25) var(--espacio) calc(4.5rem + var(--espacio));
+  padding: calc(var(--espacio) * 1.25) var(--espacio) calc(var(--espacio) * 2);
 }
 
-/* Cabecera: la marca manda en el primer pantallazo */
 .cabecera {
   margin-bottom: calc(var(--espacio) * 1.5);
 }
@@ -55,201 +52,139 @@ body {
   letter-spacing: 0.18em;
   line-height: 1;
   color: var(--color-acento);
-  text-shadow: 0 0 28px rgba(127, 216, 255, 0.35);
+  text-shadow: 0 0 28px rgba(108, 15, 196, 0.45);
 }
 
-.cabecera__linea,
-.cabecera__piloto {
-  margin: 0.35rem 0 0;
+.cabecera__fecha {
+  margin: 0.45rem 0 0;
   font-size: 0.95rem;
   font-weight: 500;
-  letter-spacing: 0.12em;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--color-texto-apagado);
-}
-
-.cabecera__piloto {
-  margin-top: 0.15rem;
-  color: var(--color-texto);
-  letter-spacing: 0.08em;
 }
 
 .contenido {
   flex: 1;
   display: flex;
   flex-direction: column;
-  gap: calc(var(--espacio) * 1.5);
+  gap: calc(var(--espacio) * 1.25);
 }
 
-.resumen__titulo {
-  margin: 0 0 0.35rem;
-  font-family: var(--font-marca);
-  font-size: 1.15rem;
-  font-weight: 600;
-  letter-spacing: 0.06em;
-}
-
-.resumen__texto {
-  margin: 0 0 var(--espacio);
-  font-size: 1.05rem;
-  color: var(--color-texto-apagado);
-}
-
-.stats {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 0.65rem;
+.puntos {
   margin: 0;
-}
-
-.stats__item {
-  padding: 0.7rem 0.55rem;
+  display: flex;
+  align-items: baseline;
+  gap: 0.4rem;
+  padding: 0.85rem 1rem;
   border: 1px solid var(--color-borde);
   border-radius: var(--radio);
   background: color-mix(in srgb, var(--color-panel) 88%, transparent);
-  text-align: center;
 }
 
-.stats__item dt {
-  margin: 0;
-  font-size: 0.75rem;
+.puntos__etiqueta {
+  font-size: 0.8rem;
   font-weight: 600;
   letter-spacing: 0.14em;
   text-transform: uppercase;
   color: var(--color-texto-apagado);
 }
 
-.stats__item dd {
-  margin: 0.2rem 0 0;
+#puntos-totales {
+  margin-left: auto;
   font-family: var(--font-marca);
-  font-size: 1.35rem;
+  font-size: 1.6rem;
   font-weight: 700;
   color: var(--color-acento);
 }
 
-.misiones__cabeza {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  margin-bottom: 0.75rem;
-}
-
-.misiones__cabeza h2 {
-  margin: 0;
-  font-size: 1rem;
-  font-weight: 700;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-}
-
-.misiones__conteo {
-  font-family: var(--font-marca);
+.puntos__unidad {
   font-size: 0.95rem;
-  color: var(--color-acento);
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-texto-apagado);
 }
 
-.lista-misiones {
+.mision {
+  padding: 1.1rem 1rem 1.15rem;
+  border: 1px solid var(--color-borde);
+  border-radius: var(--radio);
+  background: var(--color-panel);
+  box-shadow: 0 0 24px rgba(108, 15, 196, 0.12);
+}
+
+.mision__titulo {
+  margin: 0 0 1rem;
+  font-family: var(--font-marca);
+  font-size: 1.2rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+}
+
+.progreso {
+  margin-bottom: 1.15rem;
+}
+
+.progreso__pista {
+  height: 10px;
+  border-radius: 999px;
+  border: 1px solid var(--color-borde);
+  background: #040812;
+  overflow: hidden;
+}
+
+.progreso__relleno {
+  height: 100%;
+  width: 0%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, var(--color-acento), #c45cff);
+  transition: width 0.25s ease;
+}
+
+.progreso__texto {
+  margin: 0.45rem 0 0;
+  font-size: 0.9rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--color-texto-apagado);
+}
+
+.subtareas {
   list-style: none;
   margin: 0;
   padding: 0;
   display: flex;
   flex-direction: column;
-  gap: 0.75rem;
+  gap: 0.65rem;
 }
 
-.mision {
-  position: relative;
-  padding: 0.9rem 1rem 0.9rem 1.15rem;
-  border: 1px solid var(--color-borde);
-  border-radius: var(--radio);
-  background: var(--color-panel);
-}
-
-/* Barra lateral de prioridad */
-.mision::before {
-  content: "";
-  position: absolute;
-  left: 0;
-  top: 0.85rem;
-  bottom: 0.85rem;
-  width: 3px;
-  border-radius: 2px;
-  background: var(--color-acento);
-}
-
-.mision--alta::before {
-  background: var(--color-prioridad-alta);
-}
-
-.mision--media::before {
-  background: var(--color-prioridad-media);
-}
-
-.mision__prioridad {
-  display: inline-block;
-  margin-bottom: 0.35rem;
-  padding: 0.15rem 0.45rem;
-  font-size: 0.7rem;
-  font-weight: 700;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  border: 1px solid var(--color-borde);
-  border-radius: 4px;
-  color: var(--color-acento);
-}
-
-.mision--alta .mision__prioridad {
-  border-color: var(--color-prioridad-alta);
-  color: var(--color-prioridad-alta);
-  background: color-mix(in srgb, var(--color-prioridad-alta) 14%, transparent);
-}
-
-.mision--media .mision__prioridad {
-  border-color: var(--color-prioridad-media);
-  color: var(--color-prioridad-media);
-}
-
-.mision__nombre {
-  margin: 0;
-  font-size: 1.25rem;
-  font-weight: 700;
-  letter-spacing: 0.02em;
-}
-
-.mision__meta {
-  margin: 0.25rem 0 0;
-  font-size: 0.95rem;
-  color: var(--color-texto-apagado);
-}
-
-.nav {
-  position: fixed;
-  left: 50%;
-  bottom: 0;
-  transform: translateX(-50%);
-  width: min(100%, 420px);
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 0.25rem;
-  padding: 0.65rem 0.75rem calc(0.65rem + env(safe-area-inset-bottom));
-  border-top: 1px solid var(--color-borde);
-  background: color-mix(in srgb, var(--color-fondo) 92%, transparent);
-  backdrop-filter: blur(10px);
-}
-
-.nav__enlace {
-  padding: 0.55rem 0.25rem;
-  text-align: center;
-  text-decoration: none;
-  font-size: 0.8rem;
-  font-weight: 600;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--color-texto-apagado);
+.subtarea {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  padding: 0.7rem 0.75rem;
+  border: 1px solid color-mix(in srgb, var(--color-borde) 55%, transparent);
   border-radius: 8px;
+  background: color-mix(in srgb, var(--color-fondo) 55%, transparent);
 }
 
-.nav__enlace--activo {
-  color: var(--color-fondo);
-  background: var(--color-acento);
+.subtarea input[type="checkbox"] {
+  width: 1.15rem;
+  height: 1.15rem;
+  accent-color: var(--color-acento);
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.subtarea label {
+  font-size: 1.05rem;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.subtarea:has(input:checked) label {
+  color: var(--color-texto-apagado);
+  text-decoration: line-through;
 }
