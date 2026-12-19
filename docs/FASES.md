@@ -38,5 +38,7 @@ Objeto de misión en JS, `calcularPuntos` / porcentaje, y casillas conectadas: m
 
 Al marcar o desmarcar se guarda misión y puntos. Al recargar (F5) se leen y se pintan casillas, barra y puntos. Si los datos están dañados, `try/catch` ignora el guardado y arranca en limpio.
 
-## Qué aprendí en la Fase 2
+## Qué aprendí en la Fase 2 
+
+Aprendi funciones bucles captura de errores eventos.
 
