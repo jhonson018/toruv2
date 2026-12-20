@@ -1,6 +1,10 @@
 # Toru
 
-App web de misiones diarias con estética de videojuego oscuro. Es un proyecto de aprendizaje y portafolio: completas objetivos del día y ves el progreso como si pilotaras una unidad.
+App web de misiones diarias con estética de videojuego oscuro. Proyecto de aprendizaje y portafolio: creas misiones con repetición, regla de puntos y fecha límite opcional; se guardan en el navegador.
+
+Hasta la **Fase 3** puedes crear varias misiones, verlas en tarjetas y recuperarlas al recargar la página (`localStorage`).
+
+**En vivo:** [https://jhonson018.github.io/toruv2/](https://jhonson018.github.io/toruv2/)
 
 ## Stack (v1)
 

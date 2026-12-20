@@ -42,3 +42,21 @@ Al marcar o desmarcar se guarda misión y puntos. Al recargar (F5) se leen y se 
 
 Aprendi funciones bucles captura de errores eventos.
 
+## Fase 3 — Crear misiones (cerrada)
+
+### Bloque 1 — Maqueta HTML/CSS
+
+Se quita la misión de ejemplo fija. Quedan el encabezado, los puntos, el botón “+ Nueva misión”, el formulario `#form-mision` y el contenedor vacío `#lista-misiones` para dibujar tarjetas desde JS. Aún no hay lógica de crear ni guardar misiones.
+
+### Bloque 2 — Crear y dibujar
+
+Arreglo `misiones`, validación del formulario con `if...else`, `submit` + `preventDefault`, ID único, `calcularPuntosMision` en `window`, y `renderizarMisiones()` para pintar tarjetas (o el estado vacío).
+
+### Bloque 3 — Guardado en localStorage
+
+Clave `toru_misiones_v1`. Cada misión nueva se guarda con `JSON.stringify`. Al abrir la página se carga con `JSON.parse` dentro de `try/catch` y se valida con `Array.isArray`. Con F5 siguen todas las misiones creadas.
+
+## Qué aprendí en la Fase 3
+
+Aprendi a implementar la validación del formulario en el evento `submit` usando `preventDefault`, separé la fórmula de puntos con `Math.floor` y dejé el renderizado dinámico de las tarjetas
+

@@ -23,31 +23,52 @@
         <span class="puntos__unidad">pts</span>
       </p>
 
-      <article class="mision" aria-labelledby="mision-titulo">
-        <h1 id="mision-titulo" class="mision__titulo">Rutina de la semana </h1>
+      <button type="button" id="btn-nueva-mision" class="btn btn--nueva">+ Nueva misión</button>
 
-        <div class="progreso" aria-label="Progreso de la misión">
-          <div class="progreso__pista">
-            <div id="barra-progreso" class="progreso__relleno" style="width: 0%"></div>
-          </div>
-          <p id="progreso-texto" class="progreso__texto">0 / 3</p>
+      <form id="form-mision" class="form-mision" novalidate>
+        <h2 class="form-mision__titulo">Nueva misión</h2>
+
+        <div class="campo">
+          <label for="nombre-mision">Nombre de la misión</label>
+          <input type="text" id="nombre-mision" name="nombre" autocomplete="off">
         </div>
 
-        <ul class="subtareas">
-          <li class="subtarea">
-            <input type="checkbox" id="subtarea-1">
-            <label for="subtarea-1">Revisar panel frontal</label>
-          </li>
-          <li class="subtarea">
-            <input type="checkbox" id="subtarea-2">
-            <label for="subtarea-2">Ajustar enlace de datos</label>
-          </li>
-          <li class="subtarea">
-            <input type="checkbox" id="subtarea-3">
-            <label for="subtarea-3">Confirmar señal estable</label>
-          </li>
-        </ul>
-      </article>
+        <fieldset class="campo campo--grupo">
+          <legend>Repetición</legend>
+          <div class="campo-fila">
+            <label for="repeticion-cada">Cada</label>
+            <input type="number" id="repeticion-cada" name="repeticionCada" min="1" step="1" inputmode="numeric">
+            <label for="repeticion-unidad" class="visually-hidden">Unidad</label>
+            <select id="repeticion-unidad" name="repeticionUnidad">
+              <option value="dias">dias</option>
+              <option value="horas">horas</option>
+            </select>
+          </div>
+        </fieldset>
+
+        <fieldset class="campo campo--grupo">
+          <legend>Regla de puntos</legend>
+          <div class="campo-fila">
+            <label for="puntos-x" class="visually-hidden">Puntos</label>
+            <input type="number" id="puntos-x" name="puntosX" min="1" step="1" inputmode="numeric">
+            <span>puntos cada</span>
+            <label for="subtareas-y" class="visually-hidden">Sub-tareas</label>
+            <input type="number" id="subtareas-y" name="subtareasY" min="1" step="1" inputmode="numeric">
+            <span>sub-tareas</span>
+          </div>
+        </fieldset>
+
+        <div class="campo">
+          <label for="fecha-limite">Fecha límite (opcional)</label>
+          <input type="date" id="fecha-limite" name="fechaLimite">
+        </div>
+
+        <p id="form-error" class="form-error"></p>
+
+        <button type="submit" class="btn btn--crear">Crear misión</button>
+      </form>
+
+      <section id="lista-misiones" class="lista-misiones" aria-label="Lista de misiones"></section>
     </main>
   </div>
 
