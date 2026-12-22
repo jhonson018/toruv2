@@ -49,7 +49,6 @@ Aprendi funciones bucles captura de errores eventos.
 Se quita la misión de ejemplo fija. Quedan el encabezado, los puntos, el botón “+ Nueva misión”, el formulario `#form-mision` y el contenedor vacío `#lista-misiones` para dibujar tarjetas desde JS. Aún no hay lógica de crear ni guardar misiones.
 
 ### Bloque 2 — Crear y dibujar
-
 Arreglo `misiones`, validación del formulario con `if...else`, `submit` + `preventDefault`, ID único, `calcularPuntosMision` en `window`, y `renderizarMisiones()` para pintar tarjetas (o el estado vacío).
 
 ### Bloque 3 — Guardado en localStorage
@@ -57,7 +56,6 @@ Arreglo `misiones`, validación del formulario con `if...else`, `submit` + `prev
 Clave `toru_misiones_v1`. Cada misión nueva se guarda con `JSON.stringify`. Al abrir la página se carga con `JSON.parse` dentro de `try/catch` y se valida con `Array.isArray`. Con F5 siguen todas las misiones creadas.
 
 ## Qué aprendí en la Fase 3
-
 Aprendi a implementar la validación del formulario en el evento `submit` usando `preventDefault`, separé la fórmula de puntos con `Math.floor` y dejé el renderizado dinámico de las tarjetas
 
 ## Fase 4 — Sub-tareas (cerrada)
@@ -65,7 +63,6 @@ Aprendi a implementar la validación del formulario en el evento `submit` usando
 Dentro de cada tarjeta se pueden agregar sub-tareas (nombre obligatorio y fecha límite opcional) y marcarlas como hechas. La barra muestra el avance (`hechas / total`) y los puntos se recalculan solos con la regla de la misión. Al marcar, agregar o recargar, `localStorage` conserva las sub-tareas. `find()` localiza misión y sub-tarea por `id`.
 
 ## Qué aprendí en la Fase 4
-
 Aprendi arrays, functions, el evento cahnge manejo de errores guardar datos en el navegador de forma local.
 
 ## Fase 5 — Progreso, plegado y vencidas (cerrada)
@@ -73,22 +70,33 @@ Aprendi arrays, functions, el evento cahnge manejo de errores guardar datos en e
 Cada tarjeta usa `<progress>` para el avance y se pliega con `<details>` y `<summary>` para abrir u ocultar las sub-tareas. `estaVencida(fechaTexto)` compara solo el día en hora local (`new Date(anio, mes - 1, dia)`); hoy no cuenta como vencida. Si la fecha límite ya pasó, la misión o la sub-tarea pendiente se marca en rojo y con el texto “⚠ Vencida”. `.map()` ayuda a sumar puntos y a dibujar tarjetas y filas. El contador de puntos sigue visible y, si no hay misiones, se muestra el estado vacío.
 
 ## Qué aprendí en la Fase 5
+Aprendi arrays, functions, el evento cahnge manejo de errores guardar datos en el navegador de forma local.
 
 ## Fase 6 — Repetición y lógica pura (cerrada)
 
 Las funciones puras (`calcularPuntosMision`, `estaVencida`, `procesarRepeticionMision`) viven en `js/logica.js`, sin tocar el HTML. Cada misión guarda `ultimaRepeticion` y `puntosAcumulados`. El total de una misión es `puntosAcumulados` más los puntos del ciclo actual. Al abrir Toru, si ya pasó `cada` días u horas, se suman los puntos de ese ciclo, se desmarcan las sub-tareas y se reinicia una sola vez aunque hayan pasado varios ciclos con la app cerrada.
 
 ## Qué aprendí en la Fase 6
+Aprendi arrays, functions, el evento cahnge manejo de errores guardar datos en el navegador de forma local.
 
 ## Fase 7 — Editar y borrar (cerrada)
 
 Se puede editar una misión (nombre, repetición, regla de puntos y fecha límite) aunque ya tenga sub-tareas hechas: el formulario se rellena con `querySelector` y `find()`, y se conservan los puntos ganados. También se edita el texto y la fecha de cada sub-tarea. Borrar una misión o una sub-tarea pide confirmación con `confirm()` y usa `filter()`. Si se borra una misión o una sub-tarea completada, esos puntos pasan a un total acumulado en `localStorage` para que el marcador del jugador no baje. Cada cambio se guarda siempre.
 
 ## Qué aprendí en la Fase 7
-
+Aprendi arrays, functions, el evento cahnge manejo de errores guardar datos en el navegador de forma local.
 ## Fase 8 — Calidad (cerrada)
 
 Accesibilidad básica: contraste de color revisado, cada campo tiene `<label>` con `for`/`id`, estados `:focus-visible` y uso con teclado (`Tab` y `Enter`). Diseño responsivo con `@media` para celular (360px–430px) sin scroll horizontal. `js/logica.js` queda como lógica pura, sin DOM ni APIs del navegador, lista para reutilizar. La consola no debe mostrar errores en rojo.
 
 ## Qué aprendí en la Fase 8
 
+Aprendi arrays, functions, el evento cahnge manejo de errores guardar datos en el navegador de forma local.
+
+- **Fase 5:** Aprendí a comparar fechas en hora local sin el bug de UTC, usar `<progress>`, `.map()` y tarjetas plegables con `<details>`.
+
+- **Fase 6:** Aprendí a separar la lógica pura en `js/logica.js` sin tocar el HTML y usar `puntosAcumulados` para conservar los puntos cuando una misión se repite.
+
+- **Fase 7:** Aprendí a editar y borrar misiones y sub-tareas con `querySelector`, `.find()`, `.filter()` y `confirm()` sin perder el progreso.
+
+- **Fase 8:** Aprendí accesibilidad básica (`<label>`, `:focus-visible`, teclado `Tab`/`Enter`), diseño móvil con `@media` y a dejar `js/logica.js` listo para reutilizar en Expo v2.
