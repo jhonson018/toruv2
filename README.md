@@ -2,7 +2,7 @@
 
 App web de misiones diarias con estética de videojuego oscuro. Proyecto de aprendizaje y portafolio: creas misiones con repetición, regla de puntos y fecha límite opcional; se guardan en el navegador.
 
-Hasta la **Fase 3** puedes crear varias misiones, verlas en tarjetas y recuperarlas al recargar la página (`localStorage`).
+Hasta la **Fase 4** puedes crear varias misiones, verlas en tarjetas y recuperarlas al recargar la página (`localStorage`). Dentro de cada misión puedes agregar y completar sub-tareas (con fecha límite opcional), con barra de progreso y puntos automáticos.
 
 **En vivo:** [https://jhonson018.github.io/toruv2/](https://jhonson018.github.io/toruv2/)
 

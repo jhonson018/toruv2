@@ -1,4 +1,8 @@
-/* Tokens visuales — Fase 3 / Bloque 1 */
+/* ============================================================
+   TOKENS (:root)
+   Variables de color, fuente y medidas. Cambiar un valor aquí
+   actualiza toda la app, sin buscar el color en cada regla.
+   ============================================================ */
 :root {
   --color-fondo: #02040a;
   --color-texto: #e8f1ff;
@@ -14,12 +18,14 @@
   --espacio: 1rem;
 }
 
+/* Incluye padding y borde DENTRO del ancho, para no desbordar */
 *,
 *::before,
 *::after {
   box-sizing: border-box;
 }
 
+/* Fondo oscuro con luces suaves; el color base es --color-fondo */
 body {
   margin: 0;
   min-height: 100vh;
@@ -32,6 +38,7 @@ body {
     var(--color-fondo);
 }
 
+/* Columna centrada, parecida al ancho de un teléfono */
 .app {
   width: min(100%, 420px);
   min-height: 100vh;
@@ -41,6 +48,9 @@ body {
   padding: calc(var(--espacio) * 1.25) var(--espacio) calc(var(--espacio) * 2);
 }
 
+/* ============================================================
+   CABECERA
+   ============================================================ */
 .cabecera {
   margin-bottom: calc(var(--espacio) * 1.5);
 }
@@ -65,6 +75,7 @@ body {
   color: var(--color-texto-apagado);
 }
 
+/* Cuerpo principal: puntos, botón, formulario y lista */
 .contenido {
   flex: 1;
   display: flex;
@@ -72,6 +83,9 @@ body {
   gap: calc(var(--espacio) * 1.25);
 }
 
+/* ============================================================
+   PUNTOS
+   ============================================================ */
 .puntos {
   margin: 0;
   display: flex;
@@ -92,7 +106,7 @@ body {
 }
 
 #puntos-totales {
-  margin-left: auto;
+  margin-left: auto; /* empuja el número hacia la derecha */
   font-family: var(--font-marca);
   font-size: 1.6rem;
   font-weight: 700;
@@ -107,6 +121,10 @@ body {
   color: var(--color-texto-apagado);
 }
 
+/* ============================================================
+   BOTONES
+   .btn = estilo común. Luego cada variante cambia color o ancho.
+   ============================================================ */
 .btn {
   width: 100%;
   padding: 0.8rem 1rem;
@@ -125,11 +143,21 @@ body {
   background: color-mix(in srgb, var(--color-acento) 22%, var(--color-panel));
 }
 
-.btn--crear {
+.btn--crear,
+.btn--agregar {
   color: #f6edff;
   background: var(--color-acento);
 }
 
+.btn--agregar {
+  width: auto; /* no ocupa todo el ancho: comparte fila con los campos */
+  min-width: 7.5rem;
+  padding: 0.6rem 0.85rem;
+}
+
+/* ============================================================
+   FORMULARIO DE MISIÓN
+   ============================================================ */
 .form-mision {
   display: flex;
   flex-direction: column;
@@ -139,6 +167,11 @@ body {
   border-radius: var(--radio);
   background: var(--color-panel);
   box-shadow: 0 0 24px rgba(108, 15, 196, 0.12);
+}
+
+/* El atributo hidden a veces no gana contra display:flex; esto lo fuerza */
+.form-mision[hidden] {
+  display: none;
 }
 
 .form-mision__titulo {
@@ -200,13 +233,14 @@ body {
 }
 
 .form-error {
-  min-height: 1.2rem;
+  min-height: 1.2rem; /* reserva espacio aunque el aviso esté vacío */
   margin: 0;
   font-size: 0.95rem;
   font-weight: 600;
   color: var(--color-error);
 }
 
+/* Oculta el texto a la vista, pero lo deja disponible para lectores de pantalla */
 .visually-hidden {
   position: absolute;
   width: 1px;
@@ -219,13 +253,17 @@ body {
   border: 0;
 }
 
+/* ============================================================
+   LISTA Y TARJETAS DE MISIÓN
+   Las tarjetas las crea JS; este CSS solo las viste.
+   ============================================================ */
 .lista-misiones {
   display: flex;
   flex-direction: column;
   gap: 0.75rem;
 }
 
-/* Estado vacío: aún no hay tarjetas dibujadas por JS */
+/* :empty = la sección no tiene hijos. El ::after muestra el mensaje */
 .lista-misiones:empty::after {
   content: "Aún no hay misiones. Crea la primera.";
   display: block;
@@ -237,7 +275,6 @@ body {
   background: color-mix(in srgb, var(--color-panel) 70%, transparent);
 }
 
-/* Estilos listos para las tarjetas que JS insertará */
 .mision {
   padding: 1.1rem 1rem 1.15rem;
   border: 1px solid var(--color-borde);
@@ -260,6 +297,7 @@ body {
   color: var(--color-texto-apagado);
 }
 
+/* Barra de progreso de cada misión */
 .progreso {
   margin-bottom: 1.15rem;
 }
@@ -274,7 +312,7 @@ body {
 
 .progreso__relleno {
   height: 100%;
-  width: 0%;
+  width: 0%; /* JS cambia este ancho según el avance */
   border-radius: inherit;
   background: linear-gradient(90deg, var(--color-acento), #c45cff);
   transition: width 0.25s ease;
@@ -289,6 +327,7 @@ body {
   color: var(--color-texto-apagado);
 }
 
+/* Lista de sub-tareas dentro de la tarjeta */
 .subtareas {
   list-style: none;
   margin: 0;
@@ -300,12 +339,21 @@ body {
 
 .subtarea {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 0.7rem;
   padding: 0.7rem 0.75rem;
   border: 1px solid color-mix(in srgb, var(--color-borde) 55%, transparent);
   border-radius: 8px;
   background: color-mix(in srgb, var(--color-fondo) 55%, transparent);
+}
+
+.subtarea__fecha {
+  margin-left: auto;
+  font-size: 0.85rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  color: var(--color-texto-apagado);
 }
 
 .subtarea input[type="checkbox"] {
@@ -322,7 +370,34 @@ body {
   cursor: pointer;
 }
 
+/* :has(...) aplica el estilo al padre si la casilla está marcada */
 .subtarea:has(input:checked) label {
   color: var(--color-texto-apagado);
   text-decoration: line-through;
+}
+
+/* Mini formulario para agregar una sub-tarea */
+.form-subtarea {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 0.95rem;
+}
+
+.form-subtarea input[type="text"],
+.form-subtarea input[type="date"] {
+  flex: 1 1 8rem;
+  min-width: 0;
+  padding: 0.6rem 0.7rem;
+  border: 1px solid var(--color-borde);
+  border-radius: 8px;
+  background: #040812;
+  color: var(--color-texto);
+  font-family: var(--font-ui);
+  font-size: 1.05rem;
+}
+
+.form-subtarea .form-error {
+  flex: 1 1 100%; /* el aviso baja a una fila propia */
 }

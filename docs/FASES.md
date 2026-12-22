@@ -60,3 +60,10 @@ Clave `toru_misiones_v1`. Cada misión nueva se guarda con `JSON.stringify`. Al 
 
 Aprendi a implementar la validación del formulario en el evento `submit` usando `preventDefault`, separé la fórmula de puntos con `Math.floor` y dejé el renderizado dinámico de las tarjetas
 
+## Fase 4 — Sub-tareas (cerrada)
+
+Dentro de cada tarjeta se pueden agregar sub-tareas (nombre obligatorio y fecha límite opcional) y marcarlas como hechas. La barra muestra el avance (`hechas / total`) y los puntos se recalculan solos con la regla de la misión. Al marcar, agregar o recargar, `localStorage` conserva las sub-tareas. `find()` localiza misión y sub-tarea por `id`.
+
+## Qué aprendí en la Fase 4 5 6 7 8
+
+Aprendi arrays, functions, el evento cahnge manejo de errores guardar datos en el navegador de forma local.

@@ -4,27 +4,37 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Toru</title>
+  <!-- Fuentes de Google: Orbitron para títulos, Rajdhani para el resto -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;700&family=Rajdhani:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <!-- Enlace al CSS: aquí vive el aspecto visual -->
   <link rel="stylesheet" href="css/styles.css">
 </head>
 <body>
   <div class="app">
+    <!-- Cabecera: marca + fecha. #fecha-hoy lo rellena JavaScript -->
     <header class="cabecera">
       <p class="marca">TORU</p>
       <p id="fecha-hoy" class="cabecera__fecha"></p>
     </header>
 
     <main class="contenido">
+      <!-- Contador de puntos. #puntos-totales lo actualiza JS -->
       <p class="puntos">
         <span class="puntos__etiqueta">Puntos</span>
         <span id="puntos-totales">0</span>
         <span class="puntos__unidad">pts</span>
       </p>
 
+      <!-- type="button" para que no envíe ningún formulario -->
       <button type="button" id="btn-nueva-mision" class="btn btn--nueva">+ Nueva misión</button>
 
+      <!--
+        Formulario para crear una misión.
+        novalidate: no usamos la validación automática del navegador;
+        la hacemos nosotros en JS para mostrar avisos propios.
+      -->
       <form id="form-mision" class="form-mision" novalidate>
         <h2 class="form-mision__titulo">Nueva misión</h2>
 
@@ -38,6 +48,7 @@
           <div class="campo-fila">
             <label for="repeticion-cada">Cada</label>
             <input type="number" id="repeticion-cada" name="repeticionCada" min="1" step="1" inputmode="numeric">
+            <!-- visually-hidden: el select se ve, pero el lector de pantalla igual lee "Unidad" -->
             <label for="repeticion-unidad" class="visually-hidden">Unidad</label>
             <select id="repeticion-unidad" name="repeticionUnidad">
               <option value="dias">dias</option>
@@ -63,15 +74,18 @@
           <input type="date" id="fecha-limite" name="fechaLimite">
         </div>
 
+        <!-- Aquí JS escribe el aviso si algún campo está mal -->
         <p id="form-error" class="form-error"></p>
 
         <button type="submit" class="btn btn--crear">Crear misión</button>
       </form>
 
+      <!-- Vacío a propósito: JS dibuja aquí las tarjetas de misiones -->
       <section id="lista-misiones" class="lista-misiones" aria-label="Lista de misiones"></section>
     </main>
   </div>
 
+  <!-- defer: espera a que el HTML esté listo antes de ejecutar JS -->
   <script src="js/app.js" defer></script>
 </body>
 </html>
