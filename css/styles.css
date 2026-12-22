@@ -7,11 +7,14 @@
   --color-fondo: #02040a;
   --color-texto: #e8f1ff;
   --color-acento: #6c0fc4;
+  --color-acento-claro: #d7a6ff; /* texto morado con contraste alto sobre fondo oscuro */
   --color-borde: #9918d4;
+  --color-foco: #f0c3ff;
 
   --color-panel: #070d1a;
   --color-texto-apagado: #8aa0c2;
   --color-error: #ff7a2b;
+  --color-vencida: #ff4d6d;
   --font-marca: "Orbitron", sans-serif;
   --font-ui: "Rajdhani", sans-serif;
   --radio: 12px;
@@ -26,6 +29,12 @@
 }
 
 /* Fondo oscuro con luces suaves; el color base es --color-fondo */
+html,
+body {
+  max-width: 100%;
+  overflow-x: hidden; /* evita scroll horizontal en celular */
+}
+
 body {
   margin: 0;
   min-height: 100vh;
@@ -62,7 +71,7 @@ body {
   font-weight: 700;
   letter-spacing: 0.18em;
   line-height: 1;
-  color: var(--color-acento);
+  color: var(--color-acento-claro);
   text-shadow: 0 0 28px rgba(108, 15, 196, 0.45);
 }
 
@@ -110,7 +119,7 @@ body {
   font-family: var(--font-marca);
   font-size: 1.6rem;
   font-weight: 700;
-  color: var(--color-acento);
+  color: var(--color-acento-claro);
 }
 
 .puntos__unidad {
@@ -153,6 +162,36 @@ body {
   width: auto; /* no ocupa todo el ancho: comparte fila con los campos */
   min-width: 7.5rem;
   padding: 0.6rem 0.85rem;
+}
+
+.btn--cancelar {
+  color: var(--color-texto);
+  background: transparent;
+}
+
+.btn--cancelar[hidden] {
+  display: none;
+}
+
+.btn--chico {
+  width: auto;
+  min-width: 5.5rem;
+  padding: 0.45rem 0.7rem;
+  font-size: 0.9rem;
+  color: var(--color-texto);
+  background: color-mix(in srgb, var(--color-acento) 22%, var(--color-panel));
+}
+
+.btn--borrar {
+  border-color: var(--color-vencida);
+  color: #ffd6de;
+  background: color-mix(in srgb, var(--color-vencida) 22%, var(--color-panel));
+}
+
+/* Foco visible al usar Tab: se ve el contorno aunque no haya ratón */
+:focus-visible {
+  outline: 3px solid var(--color-foco);
+  outline-offset: 2px;
 }
 
 /* ============================================================
@@ -276,11 +315,55 @@ body {
 }
 
 .mision {
-  padding: 1.1rem 1rem 1.15rem;
   border: 1px solid var(--color-borde);
   border-radius: var(--radio);
   background: var(--color-panel);
   box-shadow: 0 0 24px rgba(108, 15, 196, 0.12);
+}
+
+/* Misión con fecha límite ya pasada: borde rojo + texto ⚠ Vencida */
+.mision--vencida {
+  border-color: var(--color-vencida);
+  box-shadow: 0 0 24px rgba(255, 77, 109, 0.18);
+}
+
+.mision__detalle {
+  padding: 0;
+}
+
+/* summary se puede pulsar para abrir o cerrar las sub-tareas */
+.mision__resumen {
+  padding: 1.1rem 1rem 1.15rem;
+  cursor: pointer;
+  list-style: none;
+}
+
+.mision__resumen::-webkit-details-marker {
+  display: none;
+}
+
+/* Triángulo propio: indica que la tarjeta se pliega */
+.mision__resumen::before {
+  content: "▸";
+  display: inline-block;
+  margin-bottom: 0.45rem;
+  color: var(--color-acento-claro);
+  font-size: 1.1rem;
+}
+
+.mision__detalle[open] > .mision__resumen::before {
+  content: "▾";
+}
+
+.mision__cuerpo {
+  padding: 0 1rem 0.4rem;
+}
+
+.mision__acciones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  padding: 0.35rem 1rem 1.05rem;
 }
 
 .mision__titulo {
@@ -292,30 +375,49 @@ body {
 }
 
 .mision__meta {
-  margin: 0 0 0.85rem;
+  margin: 0 0 0.35rem;
   font-size: 0.95rem;
   color: var(--color-texto-apagado);
 }
 
-/* Barra de progreso de cada misión */
-.progreso {
-  margin-bottom: 1.15rem;
+.marca-vencida {
+  display: inline-block;
+  margin-top: 0.45rem;
+  font-size: 0.95rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: var(--color-vencida);
 }
 
-.progreso__pista {
+/* Barra de progreso nativa <progress> de cada misión */
+.progreso {
+  margin-bottom: 0.75rem;
+}
+
+.progreso__barra {
+  display: block;
+  width: 100%;
   height: 10px;
-  border-radius: 999px;
   border: 1px solid var(--color-borde);
+  border-radius: 999px;
   background: #040812;
   overflow: hidden;
+  appearance: none;
 }
 
-.progreso__relleno {
-  height: 100%;
-  width: 0%; /* JS cambia este ancho según el avance */
-  border-radius: inherit;
+.progreso__barra::-webkit-progress-bar {
+  background: #040812;
+  border-radius: 999px;
+}
+
+.progreso__barra::-webkit-progress-value {
   background: linear-gradient(90deg, var(--color-acento), #c45cff);
-  transition: width 0.25s ease;
+  border-radius: 999px;
+}
+
+.progreso__barra::-moz-progress-bar {
+  background: linear-gradient(90deg, var(--color-acento), #c45cff);
+  border-radius: 999px;
 }
 
 .progreso__texto {
@@ -354,6 +456,56 @@ body {
   font-weight: 600;
   letter-spacing: 0.06em;
   color: var(--color-texto-apagado);
+}
+
+/* Sub-tarea pendiente con fecha ya pasada */
+.subtarea--vencida {
+  border-color: var(--color-vencida);
+}
+
+.subtarea--vencida .subtarea__fecha,
+.subtarea--vencida .marca-vencida {
+  color: var(--color-vencida);
+}
+
+.subtarea .marca-vencida {
+  margin-top: 0;
+  margin-left: auto;
+}
+
+.subtarea__acciones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  width: 100%;
+}
+
+.form-editar-subtarea {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  width: 100%;
+  margin-top: 0.35rem;
+}
+
+.form-editar-subtarea label {
+  font-size: 0.82rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-texto-apagado);
+}
+
+.form-editar-subtarea input[type="text"],
+.form-editar-subtarea input[type="date"] {
+  width: 100%;
+  padding: 0.6rem 0.7rem;
+  border: 1px solid var(--color-borde);
+  border-radius: 8px;
+  background: #040812;
+  color: var(--color-texto);
+  font-family: var(--font-ui);
+  font-size: 1.05rem;
 }
 
 .subtarea input[type="checkbox"] {
@@ -400,4 +552,58 @@ body {
 
 .form-subtarea .form-error {
   flex: 1 1 100%; /* el aviso baja a una fila propia */
+}
+
+/* ============================================================
+   CELULAR (360px a 430px)
+   Tarjetas, formularios y botones caben sin scroll horizontal.
+   ============================================================ */
+@media (max-width: 430px) {
+  .app {
+    width: 100%;
+    padding: 1rem 0.75rem 1.5rem;
+  }
+
+  .marca {
+    font-size: clamp(2rem, 12vw, 2.6rem);
+    letter-spacing: 0.12em;
+  }
+
+  .btn,
+  .btn--agregar,
+  .btn--chico {
+    min-height: 2.6rem;
+  }
+
+  .campo-fila input[type="number"] {
+    width: 4.8rem;
+  }
+
+  .form-subtarea input[type="text"],
+  .form-subtarea input[type="date"] {
+    flex: 1 1 100%;
+  }
+
+  .btn--agregar {
+    width: 100%;
+  }
+}
+
+@media (max-width: 360px) {
+  .app {
+    padding: 0.85rem 0.6rem 1.25rem;
+  }
+
+  .mision__titulo {
+    font-size: 1.05rem;
+  }
+
+  .mision__acciones,
+  .subtarea__acciones {
+    flex-direction: column;
+  }
+
+  .btn--chico {
+    width: 100%;
+  }
 }

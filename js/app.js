@@ -20,27 +20,22 @@ fechaHoy.textContent = new Date().toLocaleDateString("es-ES", {
 
 /* ============================================================
    3) DATOS EN MEMORIA
-   CLAVE_MISIONES: nombre con el que se guarda en localStorage.
-   misiones: arreglo con todas las misiones de la sesión.
+   CLAVE_MISIONES: lista de misiones en localStorage.
+   CLAVE_PUNTOS: puntos conservados al borrar misiones o sub-tareas.
+   misionEditandoId: null si el formulario crea; si no, edita esa misión.
    ============================================================ */
 const CLAVE_MISIONES = "toru_misiones_v1";
+const CLAVE_PUNTOS = "toru_puntos_conservados_v1";
 let misiones = [];
+let puntosConservados = 0;
+let misionEditandoId = null;
+let subtareaEditandoId = null;
 
 /* ============================================================
-   4) PUNTOS (lógica pura)
-   No toca el HTML. Recibe cuántas sub-tareas hay hechas y la regla.
-   Math.floor evita dar puntos a medias: 3 hechas con regla "cada 2"
-   solo cuenta 1 grupo completo → 10 pts si la regla es 10 cada 2.
-   window.calcularPuntosMision deja probarla desde la consola.
+   4) LÓGICA PURA
+   calcularPuntosMision, estaVencida, procesarRepeticionMision
+   y el resto de cuentas viven en js/logica.js.
    ============================================================ */
-function calcularPuntosMision(completadas, regla) {
-  if (regla.cadaSubtareas <= 0) {
-    return 0;
-  }
-  return Math.floor(completadas / regla.cadaSubtareas) * regla.puntos;
-}
-
-window.calcularPuntosMision = calcularPuntosMision;
 
 /* ============================================================
    5) GUARDAR Y CARGAR (localStorage)
@@ -52,34 +47,41 @@ window.calcularPuntosMision = calcularPuntosMision;
    ============================================================ */
 function guardarMisiones() {
   localStorage.setItem(CLAVE_MISIONES, JSON.stringify(misiones));
+  localStorage.setItem(CLAVE_PUNTOS, String(puntosConservados));
 }
 
 function cargarMisiones() {
   const texto = localStorage.getItem(CLAVE_MISIONES);
-  if (!texto) {
-    return; // No hay nada guardado todavía
+  if (texto) {
+    try {
+      const datos = JSON.parse(texto);
+      if (Array.isArray(datos)) {
+        misiones = datos;
+      }
+    } catch (error) {
+      console.log("No se pudo leer las misiones guardadas; se empieza vacío.");
+    }
   }
 
-  try {
-    const datos = JSON.parse(texto);
-    if (Array.isArray(datos)) {
-      misiones = datos;
-    }
-  } catch (error) {
-    console.log("No se pudo leer las misiones guardadas; se empieza vacío.");
+  const puntosGuardados = Number(localStorage.getItem(CLAVE_PUNTOS));
+  if (Number.isFinite(puntosGuardados) && puntosGuardados > 0) {
+    puntosConservados = puntosGuardados;
   }
 }
 
 /* ============================================================
    6) ELEMENTOS DEL HTML
-   Guardamos referencias con getElementById para no buscarlas
-   una y otra vez cada vez que el usuario hace clic.
+   Guardamos referencias para no buscarlas una y otra vez.
+   En la edición también usamos querySelector, como pide la fase.
    ============================================================ */
 const puntosTotales = document.getElementById("puntos-totales");
 const btnNuevaMision = document.getElementById("btn-nueva-mision");
 const formMision = document.getElementById("form-mision");
 const formError = document.getElementById("form-error");
 const listaMisiones = document.getElementById("lista-misiones");
+const formTitulo = document.getElementById("form-mision-titulo");
+const btnGuardarMision = document.getElementById("btn-guardar-mision");
+const btnCancelarEdicion = document.getElementById("btn-cancelar-edicion");
 
 const inputNombre = document.getElementById("nombre-mision");
 const inputRepeticionCada = document.getElementById("repeticion-cada");
@@ -92,11 +94,6 @@ const inputFechaLimite = document.getElementById("fecha-limite");
    7) AYUDAS PEQUEÑAS
    Funciones cortas que se reutilizan en varios sitios.
    ============================================================ */
-
-// true solo si el valor es 1, 2, 3... (no 0, no decimales, no texto)
-function esEnteroPositivo(valor) {
-  return Number.isInteger(valor) && valor > 0;
-}
 
 // ID distinto para cada misión o sub-tarea. Date.now es el plan B.
 function crearIdUnico() {
@@ -119,21 +116,12 @@ function subtareasDe(mision) {
   return Array.isArray(mision.subtareas) ? mision.subtareas : [];
 }
 
-// Cuenta cuántas sub-tareas de esa misión están marcadas
-function contarCompletadas(mision) {
-  return subtareasDe(mision).filter((subtarea) => subtarea.completada).length;
-}
-
 /* ============================================================
    8) PUNTOS EN PANTALLA
-   Suma los puntos de cada misión y los escribe en #puntos-totales.
+   Suma puntos conservados + puntos de cada misión.
    ============================================================ */
 function actualizarPuntosTotales() {
-  let total = 0;
-  for (const mision of misiones) {
-    total += calcularPuntosMision(contarCompletadas(mision), mision.reglaPuntos);
-  }
-  puntosTotales.textContent = String(total);
+  puntosTotales.textContent = String(puntosTotalesJugador(misiones, puntosConservados));
 }
 
 /* ============================================================
@@ -142,65 +130,162 @@ function actualizarPuntosTotales() {
    tarjetas no están escritas de antemano: nacen al crear misiones.
    ============================================================ */
 
-// Barra visual + texto tipo "2 / 3"
+// Marca visible: el color rojo no basta; también va el texto "⚠ Vencida"
+function crearMarcaVencida() {
+  const marca = document.createElement("span");
+  marca.className = "marca-vencida";
+  marca.textContent = "⚠ Vencida";
+  return marca;
+}
+
+// Barra nativa <progress> + texto tipo "2 / 3"
 function crearBarraProgreso(mision) {
   const total = subtareasDe(mision).length;
-  const hechas = contarCompletadas(mision);
-  const porcentaje = total === 0 ? 0 : (hechas / total) * 100;
+  const hechas = contarCompletadasMision(mision);
 
   const progreso = document.createElement("div");
   progreso.className = "progreso";
 
-  const pista = document.createElement("div");
-  pista.className = "progreso__pista";
-
-  const relleno = document.createElement("div");
-  relleno.className = "progreso__relleno";
-  relleno.style.width = `${porcentaje}%`; // el CSS ya pinta esta barra
+  const barra = document.createElement("progress");
+  barra.className = "progreso__barra";
+  barra.max = total === 0 ? 1 : total; // max 0 deja la barra sin sentido
+  barra.value = hechas;
+  barra.setAttribute("aria-label", `Progreso ${hechas} de ${total}`);
 
   const texto = document.createElement("p");
   texto.className = "progreso__texto";
   texto.textContent = `${hechas} / ${total}`;
 
-  pista.appendChild(relleno);
-  progreso.append(pista, texto);
+  progreso.append(barra, texto);
   return progreso;
 }
 
-// Lista de sub-tareas: casilla, texto y fecha si existe
+// Formulario pequeño para cambiar texto y fecha de una sub-tarea
+function crearFormEditarSubtarea(mision, subtarea) {
+  const form = document.createElement("form");
+  form.className = "form-editar-subtarea";
+  form.noValidate = true;
+
+  const idTexto = `editar-texto-${subtarea.id}`;
+  const idFecha = `editar-fecha-${subtarea.id}`;
+
+  const labelTexto = document.createElement("label");
+  labelTexto.htmlFor = idTexto;
+  labelTexto.textContent = "Texto de la sub-tarea";
+
+  const inputTexto = document.createElement("input");
+  inputTexto.type = "text";
+  inputTexto.id = idTexto;
+  inputTexto.value = subtarea.texto;
+  inputTexto.autocomplete = "off";
+
+  const labelFecha = document.createElement("label");
+  labelFecha.htmlFor = idFecha;
+  labelFecha.textContent = "Fecha límite (opcional)";
+
+  const inputFecha = document.createElement("input");
+  inputFecha.type = "date";
+  inputFecha.id = idFecha;
+  inputFecha.value = subtarea.fechaLimite || "";
+
+  const boton = document.createElement("button");
+  boton.type = "submit";
+  boton.className = "btn btn--agregar";
+  boton.textContent = "Guardar";
+
+  const error = document.createElement("p");
+  error.className = "form-error";
+
+  form.append(labelTexto, inputTexto, labelFecha, inputFecha, boton, error);
+
+  form.addEventListener("submit", (event) => {
+    event.preventDefault();
+    error.textContent = "";
+
+    const texto = inputTexto.value.trim();
+    if (texto === "") {
+      error.textContent = "Escribe el nombre de la sub-tarea.";
+      return;
+    }
+
+    const fecha = inputFecha.value.trim();
+    editarSubtarea(mision.id, subtarea.id, texto, fecha === "" ? null : fecha);
+  });
+
+  return form;
+}
+
+// Una fila de sub-tarea: casilla, texto, fecha, editar y borrar
+function crearItemSubtarea(mision, subtarea) {
+  const item = document.createElement("li");
+  item.className = "subtarea";
+
+  const casilla = document.createElement("input");
+  casilla.type = "checkbox";
+  casilla.id = `subtarea-${subtarea.id}`;
+  casilla.checked = Boolean(subtarea.completada);
+
+  const etiqueta = document.createElement("label");
+  etiqueta.htmlFor = casilla.id;
+  etiqueta.textContent = subtarea.texto;
+
+  item.append(casilla, etiqueta);
+
+  if (subtarea.fechaLimite) {
+    const fecha = document.createElement("span");
+    fecha.className = "subtarea__fecha";
+    fecha.textContent = subtarea.fechaLimite;
+    item.appendChild(fecha);
+  }
+
+  if (!subtarea.completada && estaVencida(subtarea.fechaLimite)) {
+    item.classList.add("subtarea--vencida");
+    item.appendChild(crearMarcaVencida());
+  }
+
+  const acciones = document.createElement("div");
+  acciones.className = "subtarea__acciones";
+
+  const btnEditar = document.createElement("button");
+  btnEditar.type = "button";
+  btnEditar.className = "btn btn--chico";
+  btnEditar.textContent = "Editar";
+  btnEditar.addEventListener("click", () => {
+    subtareaEditandoId = subtarea.id;
+    renderizarMisiones();
+  });
+
+  const btnBorrar = document.createElement("button");
+  btnBorrar.type = "button";
+  btnBorrar.className = "btn btn--chico btn--borrar";
+  btnBorrar.textContent = "Borrar";
+  btnBorrar.addEventListener("click", () => {
+    borrarSubtarea(mision.id, subtarea.id);
+  });
+
+  acciones.append(btnEditar, btnBorrar);
+  item.appendChild(acciones);
+
+  if (subtareaEditandoId === subtarea.id) {
+    item.appendChild(crearFormEditarSubtarea(mision, subtarea));
+  }
+
+  casilla.addEventListener("change", () => {
+    marcarSubtarea(mision.id, subtarea.id, casilla.checked);
+  });
+
+  return item;
+}
+
+// Lista de sub-tareas: map convierte cada dato en un <li>
 function crearListaSubtareas(mision) {
   const lista = document.createElement("ul");
   lista.className = "subtareas";
 
-  subtareasDe(mision).forEach((subtarea) => {
-    const item = document.createElement("li");
-    item.className = "subtarea";
-
-    const casilla = document.createElement("input");
-    casilla.type = "checkbox";
-    casilla.id = `subtarea-${subtarea.id}`;
-    casilla.checked = Boolean(subtarea.completada);
-
-    const etiqueta = document.createElement("label");
-    etiqueta.htmlFor = casilla.id; // al pulsar el texto, también marca la casilla
-    etiqueta.textContent = subtarea.texto;
-
-    item.append(casilla, etiqueta);
-
-    if (subtarea.fechaLimite) {
-      const fecha = document.createElement("span");
-      fecha.className = "subtarea__fecha";
-      fecha.textContent = subtarea.fechaLimite;
-      item.appendChild(fecha);
-    }
-
-    // change se dispara al marcar o desmarcar
-    casilla.addEventListener("change", () => {
-      marcarSubtarea(mision.id, subtarea.id, casilla.checked);
-    });
-
-    lista.appendChild(item);
+  const items = subtareasDe(mision).map((subtarea) => {
+    return crearItemSubtarea(mision, subtarea);
   });
+  lista.append(...items);
 
   return lista;
 }
@@ -209,15 +294,30 @@ function crearListaSubtareas(mision) {
 function crearFormSubtarea(mision) {
   const form = document.createElement("form");
   form.className = "form-subtarea";
-  form.noValidate = true; // la validación la hace nuestro JS, no el navegador
+  form.noValidate = true;
+
+  const idTexto = `nueva-subtarea-${mision.id}`;
+  const idFecha = `nueva-fecha-${mision.id}`;
+
+  const labelTexto = document.createElement("label");
+  labelTexto.htmlFor = idTexto;
+  labelTexto.className = "visually-hidden";
+  labelTexto.textContent = "Nueva sub-tarea";
 
   const inputTexto = document.createElement("input");
   inputTexto.type = "text";
+  inputTexto.id = idTexto;
   inputTexto.placeholder = "Nueva sub-tarea";
   inputTexto.autocomplete = "off";
 
+  const labelFecha = document.createElement("label");
+  labelFecha.htmlFor = idFecha;
+  labelFecha.className = "visually-hidden";
+  labelFecha.textContent = "Fecha límite de la sub-tarea (opcional)";
+
   const inputFecha = document.createElement("input");
   inputFecha.type = "date";
+  inputFecha.id = idFecha;
 
   const boton = document.createElement("button");
   boton.type = "submit";
@@ -227,10 +327,10 @@ function crearFormSubtarea(mision) {
   const error = document.createElement("p");
   error.className = "form-error";
 
-  form.append(inputTexto, inputFecha, boton, error);
+  form.append(labelTexto, inputTexto, labelFecha, inputFecha, boton, error);
 
   form.addEventListener("submit", (event) => {
-    event.preventDefault(); // evita que el navegador recargue la página
+    event.preventDefault();
     error.textContent = "";
 
     const texto = inputTexto.value.trim();
@@ -246,9 +346,34 @@ function crearFormSubtarea(mision) {
   return form;
 }
 
+// Botones para editar o borrar la misión completa
+function crearAccionesMision(mision) {
+  const acciones = document.createElement("div");
+  acciones.className = "mision__acciones";
+
+  const btnEditar = document.createElement("button");
+  btnEditar.type = "button";
+  btnEditar.className = "btn btn--chico";
+  btnEditar.textContent = "Editar misión";
+  btnEditar.addEventListener("click", () => {
+    abrirEdicionMision(mision.id);
+  });
+
+  const btnBorrar = document.createElement("button");
+  btnBorrar.type = "button";
+  btnBorrar.className = "btn btn--chico btn--borrar";
+  btnBorrar.textContent = "Borrar misión";
+  btnBorrar.addEventListener("click", () => {
+    borrarMision(mision.id);
+  });
+
+  acciones.append(btnEditar, btnBorrar);
+  return acciones;
+}
+
 /* ============================================================
-   10) CAMBIAR DATOS DE SUB-TAREAS
-   find() busca por id: no depende de la posición en la lista.
+   10) CAMBIAR DATOS
+   find() busca por id. filter() arma una lista nueva sin el borrado.
    ============================================================ */
 
 function agregarSubtarea(misionId, texto, fechaLimite) {
@@ -285,113 +410,288 @@ function marcarSubtarea(misionId, subtareaId, completada) {
 
   subtarea.completada = completada;
   guardarMisiones();
-  // Al volver a dibujar se actualizan barra, casillas y puntos
+  renderizarMisiones();
+}
+
+function editarSubtarea(misionId, subtareaId, texto, fechaLimite) {
+  const mision = misiones.find((item) => item.id === misionId);
+  if (!mision) {
+    return;
+  }
+
+  const subtarea = subtareasDe(mision).find((item) => item.id === subtareaId);
+  if (!subtarea) {
+    return;
+  }
+
+  subtarea.texto = texto;
+  subtarea.fechaLimite = fechaLimite;
+  subtareaEditandoId = null;
+  guardarMisiones();
+  renderizarMisiones();
+}
+
+function borrarSubtarea(misionId, subtareaId) {
+  const mision = misiones.find((item) => item.id === misionId);
+  if (!mision) {
+    return;
+  }
+
+  const acepta = confirm("¿Borrar esta sub-tarea? Los puntos ganados se conservan.");
+  if (!acepta) {
+    return;
+  }
+
+  // Si era una sub-tarea completada, esos puntos no se pierden
+  puntosConservados += puntosAConservarAlBorrarSubtarea(mision, subtareaId);
+  mision.subtareas = subtareasDe(mision).filter((subtarea) => subtarea.id !== subtareaId);
+
+  if (subtareaEditandoId === subtareaId) {
+    subtareaEditandoId = null;
+  }
+
+  guardarMisiones();
+  renderizarMisiones();
+}
+
+function borrarMision(misionId) {
+  const mision = misiones.find((item) => item.id === misionId);
+  if (!mision) {
+    return;
+  }
+
+  const acepta = confirm("¿Borrar esta misión? Los puntos ganados se conservan.");
+  if (!acepta) {
+    return;
+  }
+
+  puntosConservados += puntosDeMision(mision);
+  misiones = misiones.filter((item) => item.id !== misionId);
+
+  if (misionEditandoId === misionId) {
+    cerrarFormularioMision();
+  }
+
+  guardarMisiones();
   renderizarMisiones();
 }
 
 /* ============================================================
-   11) DIBUJAR TODAS LAS MISIONES
+   11) FORMULARIO: CREAR O EDITAR
+   querySelector busca los campos. find() localiza la misión.
+   ============================================================ */
+
+function leerDatosFormularioMision() {
+  return {
+    nombre: document.querySelector("#nombre-mision").value.trim(),
+    cada: Number(document.querySelector("#repeticion-cada").value),
+    unidad: document.querySelector("#repeticion-unidad").value,
+    puntos: Number(document.querySelector("#puntos-x").value),
+    cadaSubtareas: Number(document.querySelector("#subtareas-y").value),
+    fechaLimiteTexto: document.querySelector("#fecha-limite").value.trim(),
+  };
+}
+
+function prepararFormularioCrear() {
+  misionEditandoId = null;
+  formMision.reset();
+  formError.textContent = "";
+  formTitulo.textContent = "Nueva misión";
+  btnGuardarMision.textContent = "Crear misión";
+  btnCancelarEdicion.hidden = true;
+}
+
+function abrirEdicionMision(misionId) {
+  const mision = misiones.find((item) => item.id === misionId);
+  if (!mision) {
+    return;
+  }
+
+  misionEditandoId = misionId;
+  formError.textContent = "";
+  formTitulo.textContent = "Editar misión";
+  btnGuardarMision.textContent = "Guardar cambios";
+  btnCancelarEdicion.hidden = false;
+
+  // Rellena el formulario con los datos actuales de la misión
+  document.querySelector("#nombre-mision").value = mision.nombre;
+  document.querySelector("#repeticion-cada").value = String(mision.repeticion.cada);
+  document.querySelector("#repeticion-unidad").value = mision.repeticion.unidad;
+  document.querySelector("#puntos-x").value = String(mision.reglaPuntos.puntos);
+  document.querySelector("#subtareas-y").value = String(mision.reglaPuntos.cadaSubtareas);
+  document.querySelector("#fecha-limite").value = mision.fechaLimite || "";
+
+  formMision.hidden = false;
+  formMision.scrollIntoView({ block: "nearest" });
+  document.querySelector("#nombre-mision").focus();
+}
+
+function cerrarFormularioMision() {
+  prepararFormularioCrear();
+  formMision.hidden = true;
+}
+
+/* ============================================================
+   12) DIBUJAR TODAS LAS MISIONES
    Borra la lista y la vuelve a armar desde el arreglo misiones.
    Así la pantalla siempre coincide con los datos.
    ============================================================ */
+function crearTarjetaMision(mision, abierta) {
+  const tarjeta = document.createElement("article");
+  tarjeta.className = "mision";
+
+  const misionVencida = estaVencida(mision.fechaLimite);
+  if (misionVencida) {
+    tarjeta.classList.add("mision--vencida");
+  }
+
+  const detalle = document.createElement("details");
+  detalle.className = "mision__detalle";
+  detalle.dataset.misionId = mision.id;
+  detalle.open = Boolean(abierta);
+
+  const resumen = document.createElement("summary");
+  resumen.className = "mision__resumen";
+
+  const titulo = document.createElement("h2");
+  titulo.className = "mision__titulo";
+  titulo.textContent = mision.nombre;
+
+  const metaRepeticion = document.createElement("p");
+  metaRepeticion.className = "mision__meta";
+  metaRepeticion.textContent = `Cada ${mision.repeticion.cada} ${textoUnidad(mision.repeticion.unidad)}`;
+
+  const metaPuntos = document.createElement("p");
+  metaPuntos.className = "mision__meta";
+  metaPuntos.textContent = `${mision.reglaPuntos.puntos} pts cada ${mision.reglaPuntos.cadaSubtareas} sub-tareas`;
+
+  const metaFecha = document.createElement("p");
+  metaFecha.className = "mision__meta";
+  if (mision.fechaLimite) {
+    metaFecha.textContent = `Fecha límite: ${mision.fechaLimite}`;
+  } else {
+    metaFecha.textContent = "Sin fecha límite";
+  }
+
+  resumen.append(
+    titulo,
+    crearBarraProgreso(mision),
+    metaRepeticion,
+    metaPuntos,
+    metaFecha
+  );
+
+  if (misionVencida) {
+    resumen.appendChild(crearMarcaVencida());
+  }
+
+  const cuerpo = document.createElement("div");
+  cuerpo.className = "mision__cuerpo";
+  cuerpo.append(crearListaSubtareas(mision), crearFormSubtarea(mision));
+
+  detalle.append(resumen, cuerpo);
+  tarjeta.append(detalle, crearAccionesMision(mision));
+  return tarjeta;
+}
+
 function renderizarMisiones() {
-  listaMisiones.innerHTML = "";
+  const idsAbiertos = Array.from(
+    listaMisiones.querySelectorAll("details[open]")
+  ).map((detalle) => detalle.dataset.misionId);
 
-  misiones.forEach((mision) => {
-    const tarjeta = document.createElement("article");
-    tarjeta.className = "mision";
-
-    const titulo = document.createElement("h2");
-    titulo.className = "mision__titulo";
-    titulo.textContent = mision.nombre;
-
-    const metaRepeticion = document.createElement("p");
-    metaRepeticion.className = "mision__meta";
-    metaRepeticion.textContent = `Cada ${mision.repeticion.cada} ${textoUnidad(mision.repeticion.unidad)}`;
-
-    const metaPuntos = document.createElement("p");
-    metaPuntos.className = "mision__meta";
-    metaPuntos.textContent = `${mision.reglaPuntos.puntos} pts cada ${mision.reglaPuntos.cadaSubtareas} sub-tareas`;
-
-    const metaFecha = document.createElement("p");
-    metaFecha.className = "mision__meta";
-    if (mision.fechaLimite) {
-      metaFecha.textContent = `Fecha límite: ${mision.fechaLimite}`;
-    } else {
-      metaFecha.textContent = "Sin fecha límite";
+  // Si se estaba editando una sub-tarea, deja esa tarjeta abierta
+  if (subtareaEditandoId) {
+    const misionDeEdicion = misiones.find((mision) => {
+      return subtareasDe(mision).some((subtarea) => subtarea.id === subtareaEditandoId);
+    });
+    if (misionDeEdicion && !idsAbiertos.includes(misionDeEdicion.id)) {
+      idsAbiertos.push(misionDeEdicion.id);
     }
+  }
 
-    tarjeta.append(
-      titulo,
-      metaRepeticion,
-      metaPuntos,
-      metaFecha,
-      crearBarraProgreso(mision),
-      crearListaSubtareas(mision),
-      crearFormSubtarea(mision)
-    );
-    listaMisiones.appendChild(tarjeta);
+  listaMisiones.replaceChildren();
+
+  const tarjetas = misiones.map((mision) => {
+    return crearTarjetaMision(mision, idsAbiertos.includes(mision.id));
   });
+  listaMisiones.append(...tarjetas);
 
   actualizarPuntosTotales();
 }
 
 /* ============================================================
-   12) EVENTOS DE LA PÁGINA
+   13) EVENTOS DE LA PÁGINA
    Se ejecutan cuando el usuario hace clic o envía un formulario.
    ============================================================ */
 
-formMision.hidden = true; // el formulario empieza cerrado
+formMision.hidden = true;
 
 btnNuevaMision.addEventListener("click", () => {
-  formMision.hidden = !formMision.hidden; // abre si estaba cerrado, y al revés
-  formError.textContent = "";
+  if (!formMision.hidden && misionEditandoId === null) {
+    formMision.hidden = true;
+    formError.textContent = "";
+    return;
+  }
+
+  prepararFormularioCrear();
+  formMision.hidden = false;
+});
+
+btnCancelarEdicion.addEventListener("click", () => {
+  cerrarFormularioMision();
 });
 
 formMision.addEventListener("submit", (event) => {
-  event.preventDefault(); // sin esto, el navegador recargaría la página
+  event.preventDefault();
   formError.textContent = "";
 
-  const nombre = inputNombre.value.trim();
-  const cada = Number(inputRepeticionCada.value);
-  const unidad = selectRepeticionUnidad.value;
-  const puntos = Number(inputPuntosX.value);
-  const cadaSubtareas = Number(inputSubtareasY.value);
-  const fechaLimiteTexto = inputFechaLimite.value.trim();
-
-  // Validación: si algo falla, se muestra el aviso y NO se crea la misión
-  if (nombre === "") {
-    formError.textContent = "Escribe un nombre para la misión.";
-  } else if (!esEnteroPositivo(cada)) {
-    formError.textContent = "La repetición debe ser un número entero mayor que 0.";
-  } else if (unidad !== "dias" && unidad !== "horas") {
-    formError.textContent = 'La unidad debe ser "dias" o "horas".';
-  } else if (!esEnteroPositivo(puntos)) {
-    formError.textContent = "Los puntos deben ser un número entero mayor que 0.";
-  } else if (!esEnteroPositivo(cadaSubtareas)) {
-    formError.textContent = "Las sub-tareas de la regla deben ser un número entero mayor que 0.";
-  } else {
-    const misionNueva = {
-      id: crearIdUnico(),
-      nombre,
-      repeticion: { cada, unidad },
-      reglaPuntos: { puntos, cadaSubtareas },
-      fechaLimite: fechaLimiteTexto === "" ? null : fechaLimiteTexto,
-      subtareas: [],
-    };
-
-    misiones.push(misionNueva);
-    guardarMisiones();
-    formMision.reset();
-    formError.textContent = "";
-    formMision.hidden = true;
-    renderizarMisiones();
+  const datos = leerDatosFormularioMision();
+  const error = validarDatosMision(datos);
+  if (error !== "") {
+    formError.textContent = error;
+    return;
   }
+
+  const fechaLimite = datos.fechaLimiteTexto === "" ? null : datos.fechaLimiteTexto;
+
+  if (misionEditandoId) {
+    const mision = misiones.find((item) => item.id === misionEditandoId);
+    if (mision) {
+      // Conserva subtareas, ultimaRepeticion y puntosAcumulados
+      aplicarEdicionMision(mision, {
+        nombre: datos.nombre,
+        cada: datos.cada,
+        unidad: datos.unidad,
+        puntos: datos.puntos,
+        cadaSubtareas: datos.cadaSubtareas,
+        fechaLimite,
+      });
+    }
+  } else {
+    misiones.push({
+      id: crearIdUnico(),
+      nombre: datos.nombre,
+      repeticion: { cada: datos.cada, unidad: datos.unidad },
+      reglaPuntos: { puntos: datos.puntos, cadaSubtareas: datos.cadaSubtareas },
+      fechaLimite,
+      subtareas: [],
+      ultimaRepeticion: new Date().toISOString(),
+      puntosAcumulados: 0,
+    });
+  }
+
+  guardarMisiones();
+  cerrarFormularioMision();
+  renderizarMisiones();
 });
 
 /* ============================================================
-   13) PRIMERA CARGA
+   14) PRIMERA CARGA
    Primero se leen los datos guardados; después se pinta la lista.
    ============================================================ */
 cargarMisiones();
+misiones.forEach((mision) => {
+  procesarRepeticionMision(mision);
+});
+guardarMisiones();
 renderizarMisiones();
